@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMX Insights BA Demo | Eva Yu</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --tmx-navy: #002d5a;
+            --tmx-green: #00b894;
+            --tmx-green-dark: #00856a;
+            --tmx-white: #ffffff;
+            --tmx-gray: #e0e0e0;
+            --tmx-gray-light: #f5f5f5;
+            --tmx-gray-dark: #666666;
+            --tmx-text: #333333;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--tmx-white);
+            color: var(--tmx-text);
+            line-height: 1.7;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--tmx-navy) 0%, #001f3f 50%, #003366 100%);
+            color: var(--tmx-white);
+            padding: 2.5rem 2rem;
+            border-bottom: 4px solid var(--tmx-green);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(0,184,148,0.1) 100%);
+            pointer-events: none;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+        
+        .header .subtitle {
+            font-size: 1.05rem;
+            opacity: 0.9;
+            max-width: 600px;
+        }
+
+        .header .author {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--tmx-green);
+            font-weight: 500;
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: rgba(0,184,148,0.15);
+            border-radius: 20px;
+        }
+
+        /* Navigation */
+        .nav {
+            background: var(--tmx-gray-light);
+            border-bottom: 1px solid var(--tmx-gray);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0;
+        }
+        
+        .nav-link {
+            padding: 1rem 1.5rem;
+            color: var(--tmx-text);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: var(--tmx-white);
+            border-bottom-color: var(--tmx-green);
+            color: var(--tmx-navy);
+        }
+
+        /* Main Content */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Sections */
+        .section {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--tmx-gray);
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-number {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: var(--tmx-navy);
+            color: var(--tmx-white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .section h2 {
+            font-size: 1.5rem;
+            color: var(--tmx-navy);
+        }
+
+        .section h3 {
+            font-size: 1.15rem;
+            color: var(--tmx-navy);
+            margin: 1.5rem 0 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--tmx-green);
+            display: inline-block;
+        }
+
+        /* Key Focus Box */
+        .key-focus {
+            background: var(--tmx-navy);
+            color: var(--tmx-white);
+            padding: 1.5rem 2rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+
+        .key-focus h4 {
+            color: var(--tmx-green);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .key-focus ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .key-focus li {
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .key-focus li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.5rem;
+            width: 8px;
+            height: 8px;
+            background: var(--tmx-green);
+            border-radius: 50%;
+        }
+
+        .key-focus strong {
+            color: var(--tmx-green);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--tmx-gray-light);
+            border: 1px solid var(--tmx-gray);
+            border-left: 4px solid var(--tmx-green);
+            border-radius: 4px;
+            padding: 1.25rem 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .card h4 {
+            color: var(--tmx-navy);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .card-tag {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            background: var(--tmx-navy);
+            color: white;
+            border-radius: 2px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-left: 0.5rem;
+        }
+
+        /* Schema Table */
+        .schema-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin: 1rem 0;
+            background: white;
+        }
+
+        .schema-table th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            background: var(--tmx-navy);
+            color: white;
+            font-weight: 600;
+        }
+
+        .schema-table td {
+            padding: 0.6rem 1rem;
+            border-bottom: 1px solid var(--tmx-gray);
+        }
+
+        .schema-table tr:hover {
+            background: var(--tmx-gray-light);
+        }
+
+        .schema-table .type {
+            color: var(--tmx-green-dark);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+        }
+
+        .schema-table .note {
+            color: var(--tmx-gray-dark);
+            font-size: 0.8rem;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: var(--tmx-navy);
+        }
+
+        .code-title {
+            font-size: 0.85rem;
+            color: white;
+            font-weight: 500;
+        }
+
+        .code-lang {
+            font-size: 0.65rem;
+            color: var(--tmx-green);
+            font-weight: 600;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 1rem 1.25rem;
+            overflow-x: auto;
+        }
+
+        .code-block code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: #d4d4d4;
+        }
+
+        /* Info Box */
+        .info-box {
+            padding: 1rem 1.25rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+
+        .info-box.success {
+            background: #e8f5e9;
+            border-left: 4px solid var(--tmx-green);
+            color: #1b5e20;
+        }
+
+        .info-box.info {
+            background: #e3f2fd;
+            border-left: 4px solid var(--tmx-navy);
+            color: #0d47a1;
+        }
+
+        /* Dashboard Section */
+        .dashboard-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            padding: 0.5rem;
+            background: var(--tmx-gray-light);
+            border-radius: 12px;
+        }
+
+        .dashboard-tab {
+            padding: 0.85rem 1.75rem;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--tmx-gray-dark);
+            transition: all 0.25s ease;
+        }
+
+        .dashboard-tab:hover {
+            background: rgba(0,45,90,0.1);
+            color: var(--tmx-navy);
+        }
+
+        .dashboard-tab.active {
+            background: var(--tmx-navy);
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,45,90,0.3);
+        }
+
+        .dashboard-content {
+            display: none;
+        }
+        
+        .dashboard-content.active {
+            display: block;
+        }
+        
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .kpi-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 1px solid var(--tmx-gray);
+            border-radius: 12px;
+            padding: 1.5rem 1.25rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        
+        .kpi-card .label {
+            font-size: 0.75rem;
+            color: var(--tmx-gray-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .kpi-card .value {
+            font-size: 2.25rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .kpi-card .value.navy { color: var(--tmx-navy); }
+        .kpi-card .value.green { color: var(--tmx-green); }
+        .kpi-card .value.danger { color: #e74c3c; }
+        .kpi-card .value.warning { color: #f39c12; }
+        
+        .kpi-card .change {
+            font-size: 0.7rem;
+            color: var(--tmx-gray-dark);
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--tmx-gray);
+        }
+        
+        /* Chart Grid */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .chart-card {
+            background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+            border: 1px solid var(--tmx-gray);
+            border-radius: 12px;
+            padding: 1.25rem;
+            min-height: 450px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .chart-card .chart-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--tmx-navy);
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--tmx-green);
+            display: inline-block;
+        }
+        
+        .chart-card > div:first-child {
+            width: 100% !important;
+            max-width: 100%;
+        }
+
+        /* Ensure Plotly charts fit container */
+        .js-plotly-plot, .plotly {
+            width: 100% !important;
+        }
+
+        .chart-insight {
+            background: linear-gradient(135deg, var(--tmx-navy) 0%, #003d7a 100%);
+            color: white;
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.82rem;
+            line-height: 1.6;
+        }
+
+        .chart-insight .insight-label {
+            display: inline-block;
+            background: var(--tmx-green);
+            color: white;
+            padding: 0.15rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-right: 0.5rem;
+        }
+
+        .chart-insight p {
+            margin: 0.5rem 0 0 0;
+        }
+
+        .chart-insight strong {
+            color: var(--tmx-green);
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, var(--tmx-navy) 0%, #001f3f 100%);
+            color: var(--tmx-white);
+            padding: 2rem 2rem;
+            text-align: center;
+            font-size: 0.85rem;
+            margin-top: 2rem;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer .tech-stack {
+            margin-top: 0.5rem;
+            color: var(--tmx-green);
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-content {
+                flex-wrap: wrap;
+            }
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>TMX Insights BA Side Project (Demo)</h1>
+            <p class="subtitle">Building scalable, cost-aware analytics in Presto and delivering Tableau-ready datasets</p>
+            <p class="author">Author: Eva Yu</p>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <div class="nav-content">
+            <a href="#overview" class="nav-link active">Overview</a>
+            <a href="#architecture" class="nav-link">Data Architecture</a>
+            <a href="#scenario1" class="nav-link">Scenario 1: Client Risk</a>
+            <a href="#scenario2" class="nav-link">Scenario 2: Adoption Funnel</a>
+            <a href="#dashboard" class="nav-link">Interactive Dashboard</a>
+            <a href="#practices" class="nav-link">Best Practices</a>
+        </div>
+    </nav>
+
+    <main class="main">
+        <!-- Section: Overview -->
+        <section id="overview" class="section">
+            <div class="section-header">
+                <h2>What This Project Demonstrates</h2>
+            </div>
+            
+            <p>This mini project simulates two realistic "day-2" working scenarios an Insights Business Analyst might face at TMX:</p>
+            
+            <ol style="margin: 1rem 0 1rem 1.5rem;">
+                <li><strong>CRM Client Risk Dashboard</strong>: Identify clients with unusual volume/revenue drops vs their own baseline and vs the market (actionable for Client Relationship Managers).</li>
+                <li><strong>Product Adoption & Revenue Optimization Dashboard</strong>: Track adoption funnel (trial to active to retained) for a new derivatives product and quantify incremental revenue opportunities.</li>
+            </ol>
+
+            <div class="key-focus">
+                <h4>Key Focus Areas</h4>
+                <ul>
+                    <li><strong>Data modeling assumptions</strong> appropriate for Presto over a data lake</li>
+                    <li><strong>SQL best practices</strong> for performance and cost</li>
+                    <li><strong>Tableau-friendly output</strong> (narrow, denormalized, stable grain)</li>
+                    <li><strong>Avoiding common traps</strong>: full scans, high-cardinality joins, exploding datasets</li>
+                </ul>
+            </div>
+
+            <p><strong>Assumption:</strong> TMX Markets runs a lakehouse-style stack where Presto queries external tables over S3 (or equivalent), stored as Parquet, partitioned by date and market.</p>
+        </section>
+
+        <!-- Section: Data Architecture -->
+        <section id="architecture" class="section">
+            <div class="section-header">
+                <span class="section-number">1</span>
+                <h2>Assumed Data Architecture in Presto</h2>
+        </div>
+
+            <h3>1.1 Presto Tables vs "Lake"</h3>
+            <p>In Presto, we still call them <strong>tables</strong>, but they're typically <strong>external tables</strong> pointing to files in a data lake. Key design assumptions:</p>
+            <ul style="margin: 0.75rem 0 0.75rem 1.5rem;">
+                <li>Storage format: <strong>Parquet</strong> (columnar, predicate pushdown friendly)</li>
+                <li>Partitioning: by <code>trade_date</code> (and sometimes <code>venue</code> or <code>market</code>)</li>
+                <li>Large fact tables are append-only; dimensions updated periodically</li>
+            </ul>
+
+            <h3>1.2 Three Critical Datasets</h3>
+
+            <!-- Table A -->
+            <div class="card">
+                <h4>Table A: <code>lake_trading.fact_fills</code> <span class="card-tag">Fact</span></h4>
+                <p><strong>What it is:</strong> Every executed fill/trade event across venues (TSX equities, MX derivatives).<br>
+                <strong>Primary grain:</strong> 1 row = 1 fill (or 1 trade)</p>
+                
+                <table class="schema-table">
+                    <thead>
+                        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>trade_date</code></td><td class="type">date</td><td class="note"><strong>Partition column</strong></td></tr>
+                        <tr><td><code>venue</code></td><td class="type">varchar</td><td class="note">TSX, TSXV, MX</td></tr>
+                        <tr><td><code>client_id</code></td><td class="type">varchar</td><td class="note">Join key</td></tr>
+                        <tr><td><code>instrument_type</code></td><td class="type">varchar</td><td class="note">EQUITY, OPTION, FUTURE</td></tr>
+                        <tr><td><code>qty</code></td><td class="type">bigint</td><td class="note">Executed quantity</td></tr>
+                        <tr><td><code>price</code></td><td class="type">double</td><td class="note">Executed price</td></tr>
+                        <tr><td><code>notional</code></td><td class="type">double</td><td class="note">qty * price</td></tr>
+                    </tbody>
+                </table>
+    </div>
+    
+            <!-- Table B -->
+            <div class="card">
+                <h4>Table B: <code>lake_finance.fact_fees_clearing</code> <span class="card-tag">Revenue</span></h4>
+                <p><strong>What it is:</strong> Actual billed fees and/or clearing-related charges by client/product/day.<br>
+                <strong>Why critical:</strong> This table ties activity to business outcomes.</p>
+                
+                <table class="schema-table">
+                    <thead>
+                        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>fee_date</code></td><td class="type">date</td><td class="note"><strong>Partition column</strong></td></tr>
+                        <tr><td><code>venue</code></td><td class="type">varchar</td><td class="note">TSX, MX</td></tr>
+                        <tr><td><code>client_id</code></td><td class="type">varchar</td><td class="note">Join key</td></tr>
+                        <tr><td><code>product_code</code></td><td class="type">varchar</td><td class="note">Fee program mapping</td></tr>
+                        <tr><td><code>instrument_type</code></td><td class="type">varchar</td><td class="note">OPTION, FUTURE, EQUITY</td></tr>
+                        <tr><td><code>trade_count</code></td><td class="type">bigint</td><td class="note">For reconciliation</td></tr>
+                        <tr><td><code>fee_amount</code></td><td class="type">double</td><td class="note">Revenue (CAD)</td></tr>
+                        <tr><td><code>rebate_amount</code></td><td class="type">double</td><td class="note">Optional rebate</td></tr>
+                        <tr><td><code>net_revenue</code></td><td class="type">double</td><td class="note">fee - rebate</td></tr>
+                        <tr><td><code>currency</code></td><td class="type">varchar</td><td class="note">Usually CAD</td></tr>
+                    </tbody>
+                </table>
+    </div>
+    
+            <!-- Table C -->
+            <div class="card">
+                <h4>Table C: <code>lake_ref.dim_client</code> <span class="card-tag">Dimension</span></h4>
+                <p><strong>What it is:</strong> Client reference data and CRM ownership.<br>
+                <strong>Primary grain:</strong> 1 row = 1 client</p>
+                
+                <table class="schema-table">
+                    <thead>
+                        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>client_id</code></td><td class="type">varchar</td><td class="note">Primary key</td></tr>
+                        <tr><td><code>client_segment</code></td><td class="type">varchar</td><td class="note">BANK, HEDGE_FUND, PROP, etc.</td></tr>
+                        <tr><td><code>region</code></td><td class="type">varchar</td><td class="note">CA, US, EU, APAC</td></tr>
+                        <tr><td><code>crm_owner</code></td><td class="type">varchar</td><td class="note">Relationship manager</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section: Scenario 1 -->
+        <section id="scenario1" class="section">
+            <div class="section-header">
+                <span class="section-number">2</span>
+                <h2>Scenario 1: CRM "Client at Risk" Dashboard</h2>
+                </div>
+            
+            <h3>2.1 Business Problem</h3>
+            <p>CRM team needs a daily view of which clients' <strong>activity</strong> and <strong>net revenue</strong> dropped significantly vs their own baseline <strong>and vs the market</strong>. This is critical to distinguish client-specific issues from market-wide downturns.</p>
+            
+            <h3>2.2 SQL (Presto) with Market Control</h3>
+            
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-title">Scenario 1: Client at Risk (Daily) with Market Control</span>
+                    <span class="code-lang">SQL</span>
+                </div>
+                <pre><code>-- Scenario 1: Client at Risk (Daily)
+-- Key principle: filter partitions early, aggregate before joining dimensions,
+-- and control for market-wide moves (avoid false positives when market is down)
+
+WITH params AS (
+    SELECT
+        DATE(current_date - INTERVAL '30' DAY) AS start_date,
+        DATE(current_date - INTERVAL '1' DAY)  AS end_date
+),
+
+-- 1) Daily client activity summary (reduce massive fill table ASAP)
+client_daily AS (
+    SELECT f.trade_date, f.client_id, f.instrument_type,
+           COUNT(*) AS trade_count, SUM(f.notional) AS notional
+    FROM lake_trading.fact_fills f
+    JOIN params p ON f.trade_date BETWEEN p.start_date AND p.end_date
+    WHERE f.venue IN ('TSX', 'MX')
+    GROUP BY 1, 2, 3
+),
+
+-- 2) Market baseline per day (control for market-wide moves)
+market_daily AS (
+    SELECT trade_date, instrument_type,
+           SUM(notional) AS mkt_notional
+    FROM client_daily
+    GROUP BY 1, 2
+),
+
+-- 3) Add rolling baselines for client AND market
+scored AS (
+    SELECT cd.*,
+        AVG(cd.notional) OVER (
+            PARTITION BY cd.client_id, cd.instrument_type
+            ORDER BY cd.trade_date ROWS BETWEEN 7 PRECEDING AND 1 PRECEDING
+        ) AS notional_ma7,
+        md.mkt_notional,
+        AVG(md.mkt_notional) OVER (
+            PARTITION BY cd.instrument_type
+            ORDER BY cd.trade_date ROWS BETWEEN 7 PRECEDING AND 1 PRECEDING
+        ) AS mkt_notional_ma7
+    FROM client_daily cd
+    JOIN market_daily md ON cd.trade_date = md.trade_date 
+                        AND cd.instrument_type = md.instrument_type
+)
+
+SELECT s.*, dc.client_name, dc.client_segment, dc.crm_owner,
+    (s.notional - s.notional_ma7) / s.notional_ma7 AS client_vs_ma7_pct,
+    (s.mkt_notional - s.mkt_notional_ma7) / s.mkt_notional_ma7 AS mkt_vs_ma7_pct,
+    CASE
+      -- AT_RISK: client down 25%+ AND market NOT down (flat or up)
+      WHEN (notional - notional_ma7) / notional_ma7 &lt;= -0.25
+           AND (mkt_notional - mkt_notional_ma7) / mkt_notional_ma7 &gt;= -0.05
+      THEN 'AT_RISK'
+      WHEN (notional - notional_ma7) / notional_ma7 &lt;= -0.10 THEN 'WATCH'
+      ELSE 'STABLE'
+    END AS risk_flag
+FROM scored s
+JOIN lake_ref.dim_client dc ON s.client_id = dc.client_id
+WHERE dc.status = 'ACTIVE';</code></pre>
+                </div>
+            
+            <h3>2.3 Why This SQL Is Designed This Way</h3>
+            <ul style="margin: 0.75rem 0 0.75rem 1.5rem;">
+                <li><strong>Partition Pruning:</strong> Filters by <code>trade_date</code> to limit scans</li>
+                <li><strong>Aggregate Early:</strong> Reduces billions of fills to daily summaries before joins</li>
+                <li><strong>Market Control:</strong> Calculates market baseline (mkt_notional_ma7) to distinguish client-specific issues from market-wide downturns</li>
+                <li><strong>Smart Risk Flag:</strong> Only flags AT_RISK when client drops 25%+ AND market is flat/up (>= -5%); avoids false positives during market downturns</li>
+                <li><strong>Window Functions:</strong> Computes 7-day MA on reduced dataset for both client and market</li>
+                <li><strong>Tableau-Ready:</strong> Output includes denormalized dims + precomputed risk flag</li>
+            </ul>
+            
+            <div class="info-box success">
+                <strong>Result:</strong> A clean, daily dataset that CRM can filter by risk_flag to prioritize outreach. The market control logic ensures we only flag clients with genuine client-specific issues, not those affected by broader market conditions.
+                </div>
+        </section>
+
+        <!-- Section: Scenario 2 -->
+        <section id="scenario2" class="section">
+            <div class="section-header">
+                <span class="section-number">3</span>
+                <h2>Scenario 2: Product Adoption Funnel (Cohort-Based)</h2>
+            </div>
+            
+            <h3>3.1 Business Problem</h3>
+            <p>Track adoption funnel (trial to active to retained) for MX derivatives products and quantify incremental revenue opportunities.</p>
+
+            <div class="info-box info">
+                <strong>Cohort-Based Funnel Definition (same cohort, sequential stages):</strong><br>
+                <strong>Adopted</strong> = First positive revenue (defines the cohort)<br>
+                <strong>Active</strong> = Within 30 days AFTER adoption, traded >= 5 days<br>
+                <strong>Retained</strong> = In month 2 AFTER adoption (day 31-60), has >= 1 day activity<br><br>
+                This ensures: <strong>Retained ⊆ Active ⊆ Adopted</strong> (proper funnel)
+                </div>
+            
+            <h3>3.2 SQL (Presto)</h3>
+            
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-title">Scenario 2: Product Adoption Funnel (Cohort-Based)</span>
+                    <span class="code-lang">SQL</span>
+                </div>
+                <pre><code>-- Scenario 2: Product Adoption Funnel (Cohort-Based)
+-- FUNNEL: Adopted -> Active -> Retained (same cohort, sequential stages)
+-- This ensures: Retained ⊆ Active ⊆ Adopted (proper funnel)
+
+WITH first_touch AS (
+    SELECT client_id, product_code, MIN(fee_date) AS first_fee_date
+    FROM lake_finance.fact_fees_clearing
+    WHERE net_revenue > 0 AND venue = 'MX'
+    GROUP BY 1, 2
+),
+
+-- Activity within 30 days AFTER adoption
+post_adoption_activity AS (
+    SELECT ft.client_id, ft.product_code, ft.first_fee_date,
+           COUNT(DISTINCT CASE 
+               WHEN fc.fee_date BETWEEN ft.first_fee_date 
+                                    AND ft.first_fee_date + INTERVAL '30' DAY
+                    AND fc.net_revenue > 0 THEN fc.fee_date END) AS active_days_30d
+    FROM first_touch ft
+    LEFT JOIN lake_finance.fact_fees_clearing fc
+      ON ft.client_id = fc.client_id AND ft.product_code = fc.product_code
+    WHERE fc.venue = 'MX'
+    GROUP BY 1, 2, 3
+),
+
+-- Retention: Activity in month 2 AFTER adoption (day 31-60)
+month2_retention AS (
+    SELECT ft.client_id, ft.product_code,
+           COUNT(DISTINCT CASE 
+               WHEN fc.fee_date BETWEEN ft.first_fee_date + INTERVAL '31' DAY 
+                                    AND ft.first_fee_date + INTERVAL '60' DAY
+                    AND fc.net_revenue > 0 THEN fc.fee_date END) AS month2_days
+    FROM first_touch ft
+    LEFT JOIN lake_finance.fact_fees_clearing fc
+      ON ft.client_id = fc.client_id AND ft.product_code = fc.product_code
+    WHERE fc.venue = 'MX'
+    GROUP BY 1, 2
+),
+
+adoption AS (
+    SELECT ft.*, dc.client_segment,
+           CASE WHEN pa.active_days_30d >= 5 THEN 1 ELSE 0 END AS is_active,
+           CASE WHEN pa.active_days_30d >= 5 AND m2.month2_days >= 1 
+                THEN 1 ELSE 0 END AS is_retained
+    FROM first_touch ft
+    JOIN lake_ref.dim_client dc ON ft.client_id = dc.client_id
+    LEFT JOIN post_adoption_activity pa USING (client_id, product_code)
+    LEFT JOIN month2_retention m2 USING (client_id, product_code)
+    WHERE ft.first_fee_date &lt;= current_date - INTERVAL '60' DAY  -- Complete cohorts only
+)
+
+SELECT date_trunc('month', first_fee_date) AS cohort_month, client_segment,
+       COUNT(DISTINCT client_id) AS adopted,
+       SUM(is_active) AS active,
+       SUM(is_retained) AS retained,
+       SUM(is_active)::FLOAT / COUNT(DISTINCT client_id) AS adopt_to_active_rate,
+       SUM(is_retained)::FLOAT / NULLIF(SUM(is_active), 0) AS active_to_retained_rate
+FROM adoption GROUP BY 1, 2;</code></pre>
+                </div>
+            
+            <h3>3.3 Why This SQL Is Designed This Way</h3>
+            <ul style="margin: 0.75rem 0 0.75rem 1.5rem;">
+                <li><strong>Proper Funnel Logic:</strong> Retained ⊆ Active ⊆ Adopted; each stage is a subset of the previous</li>
+                <li><strong>Cohort-Relative Timing:</strong> Active = 30 days AFTER adoption; Retained = month 2 AFTER adoption (not calendar-based)</li>
+                <li><strong>Complete Cohorts Only:</strong> Filters to clients adopted >= 60 days ago to ensure full observation window</li>
+                <li><strong>Venue Filter:</strong> Uses <code>venue = 'MX'</code> to focus on MX derivatives products</li>
+                <li><strong>Revenue Filter:</strong> <code>net_revenue > 0</code> excludes refunds/rebates</li>
+                <li><strong>Sequential Rates:</strong> Shows Adopt to Active rate AND Active to Retained rate (not just overall)</li>
+            </ul>
+        </section>
+
+        <!-- Section: Dashboard -->
+        <section id="dashboard" class="section">
+            <div class="section-header">
+                <span class="section-number">4</span>
+                <h2>Interactive Dashboard (Plotly)</h2>
+                </div>
+            
+            <div class="dashboard-tabs">
+                <button class="dashboard-tab active" onclick="showDashboard('risk')">Scenario 1: Client at Risk</button>
+                <button class="dashboard-tab" onclick="showDashboard('funnel')">Scenario 2: Product Adoption</button>
+            </div>
+            
+            <!-- Scenario 1 Dashboard -->
+            <div id="risk-dashboard" class="dashboard-content active">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="label">Total Active Clients</div>
+                        <div class="value navy">307</div>
+                        <div class="change">Monitored daily</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="label">At Risk Clients</div>
+                        <div class="value danger">149</div>
+                        <div class="change">>25% drop + market flat</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="label">Watch List</div>
+                        <div class="value warning">29</div>
+                        <div class="change">10-25% volume drop</div>
+                    </div>
+                <div class="kpi-card">
+                        <div class="label">Stable Clients</div>
+                        <div class="value green">129</div>
+                        <div class="change">Within normal range</div>
+                </div>
+            </div>
+            
+            <div class="chart-grid">
+                <div class="chart-card">
+                        <div id="chart-risk-dist"></div>
+                        <div class="chart-insight">
+                            <span class="insight-label">Definition</span>
+                            Distribution of clients by risk status. Risk is determined by comparing each client's daily notional volume against their 7-day moving average, while controlling for market-wide movements.
+                            <p><span class="insight-label">Insight</span>
+                            <strong>48%</strong> of clients are flagged AT_RISK, meaning they experienced a >25% volume drop while the overall market remained flat or increased. This indicates client-specific issues (not market conditions) requiring immediate CRM outreach.</p>
+                        </div>
+                </div>
+                <div class="chart-card">
+                        <div id="chart-notional"></div>
+                        <div class="chart-insight">
+                            <span class="insight-label">Definition</span>
+                            Total notional trading value segmented by risk category. Notional = quantity x price, representing the dollar value of client trading activity.
+                            <p><span class="insight-label">Insight</span>
+                            Despite representing 48% of clients, AT_RISK accounts for only <strong>$3.8M</strong> notional vs <strong>$23.7M</strong> for STABLE clients. Prioritize high-notional AT_RISK clients to maximize revenue protection with limited CRM resources.</p>
+                </div>
+                </div>
+                </div>
+            </div>
+            
+            <!-- Scenario 2 Dashboard -->
+            <div id="funnel-dashboard" class="dashboard-content">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="label">Adopted</div>
+                        <div class="value navy">1,134</div>
+                        <div class="change">First positive revenue</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="label">Active</div>
+                        <div class="value green">994</div>
+                        <div class="change">>= 5 days in 30d (88%)</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="label">Retained</div>
+                        <div class="value warning">990</div>
+                        <div class="change">>= 1 day in Mo.2 (100%)</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="label">30-Day Revenue</div>
+                        <div class="value green">$1.2M</div>
+                        <div class="change">Post-adoption revenue</div>
+                    </div>
+                </div>
+                
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <div id="chart-funnel"></div>
+                        <div class="chart-insight">
+                            <span class="insight-label">Definition</span>
+                            Cohort-based adoption funnel for MX derivatives products. Each stage is measured relative to client's adoption date: <strong>Adopted</strong> = first positive revenue; <strong>Active</strong> = traded >= 5 days within 30 days post-adoption; <strong>Retained</strong> = has activity in month 2 after adoption.
+                            <p><span class="insight-label">Insight</span>
+                            <strong>88%</strong> Adopt-to-Active conversion shows strong initial engagement. <strong>100%</strong> Active-to-Retained rate indicates excellent product stickiness. Once clients become active, they almost never churn. Focus BD efforts on improving the initial 88% activation rate.</p>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div id="chart-segment"></div>
+                        <div class="chart-insight">
+                            <span class="insight-label">Definition</span>
+                            Funnel metrics segmented by client type. Shows how different client segments progress through adoption stages, enabling targeted product strategy.
+                            <p><span class="insight-label">Insight</span>
+                            <strong>HEDGE_FUND</strong> and <strong>PROP</strong> trading firms lead adoption (282 and 270 clients), suggesting strong product-market fit for active trading strategies. ASSET_MGR segment shows lowest adoption (148). Consider tailored onboarding programs for asset managers to boost adoption.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Best Practices -->
+        <section id="practices" class="section">
+            <div class="section-header">
+                <span class="section-number">5</span>
+                <h2>General Best Practices (Presto + Tableau)</h2>
+    </div>
+    
+            <h3>5.1 Presto (Athena-like) Best Practices</h3>
+            <ol style="margin: 0.75rem 0 0.75rem 1.5rem;">
+                <li>Always filter partition columns (<code>trade_date</code>, <code>fee_date</code>)</li>
+                <li>Avoid <code>SELECT *</code> and avoid wide scans</li>
+                <li>Aggregate early, then join dimensions</li>
+                <li>Prefer Parquet and avoid JSON/CSV for facts</li>
+                <li>Use stable keys; avoid joining on text fields like <code>client_name</code></li>
+                <li>Be careful with high-cardinality joins (<code>fills x order x client</code>)</li>
+                <li>Build daily snapshot tables rather than querying raw facts repeatedly</li>
+            </ol>
+
+            <h3>5.2 Tableau Best Practices</h3>
+            <ol style="margin: 0.75rem 0 0.75rem 1.5rem;">
+                <li>Feed Tableau a dataset with stable grain and denormalized dims</li>
+                <li>Keep dataset "tall and narrow": fewer columns, no raw event-level rows unless necessary</li>
+                <li>Provide precomputed flags and rates (e.g., <code>risk_flag</code>, <code>active_rate</code>)</li>
+                <li>Prefer Extracts for performance + governance</li>
+                <li>Document metric definitions (avoid "metric drift" across teams)</li>
+            </ol>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p><strong>TMX Insights BA Demo</strong> | Eva Yu</p>
+            <p class="tech-stack">Built with Python, DuckDB, Plotly | Presto-compatible SQL | Tableau-ready Output</p>
+    </div>
+    </footer>
+    
+    <script>
+        // Dashboard tab switching
+        function showDashboard(tab) {
+            document.querySelectorAll('.dashboard-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.dashboard-tab').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tab + '-dashboard').classList.add('active');
+            event.target.classList.add('active');
+            
+            // Trigger resize for Plotly charts
+            window.dispatchEvent(new Event('resize'));
+        }
+        
+        // Smooth scroll for navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                target.scrollIntoView({ behavior: 'smooth' });
+                
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Sample Plotly charts
+        const colors = {
+            navy: '#002d5a',
+            green: '#00b894',
+            danger: '#dc3545',
+            warning: '#ffc107',
+            gray: '#666666'
+        };
+
+        // Plotly responsive config
+        const plotlyConfig = { responsive: true, displayModeBar: false };
+
+        // Risk Distribution Chart
+        Plotly.newPlot('chart-risk-dist', [{
+            type: 'pie',
+            labels: ['AT_RISK', 'WATCH', 'STABLE'],
+            values: [149, 29, 129],
+            hole: 0.5,
+            marker: { colors: [colors.danger, colors.warning, colors.green] },
+            textinfo: 'label+percent',
+            textfont: { size: 11 }
+        }], {
+            title: { text: '<b>Risk Distribution</b>', font: { size: 14 } },
+            showlegend: false,
+            height: 320,
+            autosize: true,
+            margin: { t: 50, b: 30, l: 20, r: 20 }
+        }, plotlyConfig);
+
+        // Notional by Risk
+        Plotly.newPlot('chart-notional', [{
+            type: 'bar',
+            x: ['AT_RISK', 'WATCH', 'STABLE'],
+            y: [3778178, 3121897, 23740190],
+            marker: { color: [colors.danger, colors.warning, colors.green] },
+            text: ['$3.8M', '$3.1M', '$23.7M'],
+            textposition: 'outside',
+            textfont: { size: 10 }
+        }], {
+            title: { text: '<b>Risk by Notional Value</b>', font: { size: 14 } },
+            xaxis: { tickfont: { size: 10 }, automargin: true },
+            yaxis: { title: 'Notional ($)', tickformat: '$,.0f', automargin: true, range: [0, 30000000], tickfont: { size: 10 } },
+            height: 320,
+            autosize: true,
+            margin: { t: 50, b: 50, l: 70, r: 20 },
+            bargap: 0.5
+        }, plotlyConfig);
+
+        // Funnel Chart
+        Plotly.newPlot('chart-funnel', [{
+            type: 'funnel',
+            y: ['Adopted', 'Active (30d)', 'Retained (Mo.2)'],
+            x: [1134, 994, 990],
+            textinfo: 'value+percent initial',
+            textfont: { size: 11 },
+            marker: { color: [colors.navy, colors.green, colors.warning] }
+        }], {
+            title: { text: '<b>Cohort-Based Funnel</b><br><sub>Adopt to Active: 88% | Active to Retained: 100%</sub>', font: { size: 14 } },
+            height: 320,
+            autosize: true,
+            margin: { t: 70, b: 30, l: 120, r: 20 },
+            yaxis: { automargin: true }
+        }, plotlyConfig);
+
+        // Segment Adoption Chart
+        Plotly.newPlot('chart-segment', [{
+            type: 'bar',
+            name: 'Adopted',
+            x: ['HEDGE_FUND', 'PROP', 'RETAIL', 'BANK', 'ASSET_MGR'],
+            y: [282, 270, 256, 178, 148],
+            marker: { color: colors.navy }
+        }, {
+            type: 'bar',
+            name: 'Active',
+            x: ['HEDGE_FUND', 'PROP', 'RETAIL', 'BANK', 'ASSET_MGR'],
+            y: [255, 236, 220, 156, 127],
+            marker: { color: colors.green }
+        }, {
+            type: 'bar',
+            name: 'Retained',
+            x: ['HEDGE_FUND', 'PROP', 'RETAIL', 'BANK', 'ASSET_MGR'],
+            y: [255, 234, 218, 156, 127],
+            marker: { color: colors.warning }
+        }], {
+            title: { text: '<b>Adoption by Segment</b>', font: { size: 14 } },
+            barmode: 'group',
+            xaxis: { tickangle: -30, tickfont: { size: 10 }, automargin: true },
+            yaxis: { title: 'Clients', tickfont: { size: 10 } },
+            height: 320,
+            autosize: true,
+            margin: { t: 50, b: 80, l: 50, r: 20 },
+            legend: { orientation: 'h', y: -0.25, font: { size: 10 } }
+        }, plotlyConfig);
+    </script>
+</body>
+</html>
